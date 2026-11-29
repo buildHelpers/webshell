@@ -21,9 +21,8 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -ldflags="-w -s
 # Final stage
 FROM --platform=$TARGETPLATFORM alpine:latest
 
-# Install ca-certificates for HTTPS support
-# Use --no-cache and update index first to avoid QEMU issues
-RUN apk update && apk --no-cache add ca-certificates tzdata && rm -rf /var/cache/apk/*
+# Install Bash for interactive terminal sessions and CA certificates for HTTPS.
+RUN apk add --no-cache bash ca-certificates tzdata
 
 WORKDIR /root/
 
