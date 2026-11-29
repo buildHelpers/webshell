@@ -22,7 +22,7 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -ldflags="-w -s
 FROM --platform=$TARGETPLATFORM alpine:latest
 
 # Install Bash for interactive terminal sessions and CA certificates for HTTPS.
-RUN apk add --no-cache bash ca-certificates tzdata
+RUN apk upgrade --no-cache && apk add --no-cache bash ca-certificates tzdata
 
 WORKDIR /root/
 
