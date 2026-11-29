@@ -2,7 +2,6 @@ package terminal
 
 import (
 	"encoding/json"
-	"fmt"
 	"io"
 	"log"
 	"net/http"
@@ -12,6 +11,8 @@ import (
 	"github.com/creack/pty"
 	"github.com/gorilla/websocket"
 )
+
+const maxTerminalDimension = 4096
 
 // TerminalSession represents a WebSocket terminal session
 type TerminalSession struct {
@@ -120,40 +121,7 @@ func (ts *TerminalSession) handle() {
 				break
 			}
 
-			// Check if it's a resize message
-			if len(message) > 0 && message[0] == '{' {
-				var resizeMsg struct {
-					Type string `json:"type"`
-					Cols int    `json:"cols"`
-					Rows int    `json:"rows"`
-				}
-				if err := json.Unmarshal(message, &resizeMsg); err == nil && resizeMsg.Type == "resize" {
-					// Resize the PTY
-					log.Printf("Resizing PTY to %dx%d", resizeMsg.Cols, resizeMsg.Rows)
-					if err := pty.Setsize(ts.pty, &pty.Winsize{
-						Rows: uint16(resizeMsg.Rows),
-						Cols: uint16(resizeMsg.Cols),
-					}); err != nil {
-						log.Printf("Error resizing PTY: %v", err)
-					} else {
-						log.Printf("Successfully resized PTY to %dx%d", resizeMsg.Cols, resizeMsg.Rows)
-
-						// Update environment variables in the shell
-						colsStr := fmt.Sprintf("%d", resizeMsg.Cols)
-						rowsStr := fmt.Sprintf("%d", resizeMsg.Rows)
-
-						// Send commands to update COLUMNS and LINES
-						updateCmd := fmt.Sprintf("export COLUMNS=%s; export LINES=%s; stty cols %s rows %s\n",
-							colsStr, rowsStr, colsStr, rowsStr)
-						ts.pty.Write([]byte(updateCmd))
-					}
-					continue
-				}
-			}
-
-			// Write to PTY
-			_, err = ts.pty.Write(message)
-			if err != nil {
+			if err := ts.handleInput(message); err != nil {
 				log.Printf("Error writing to PTY: %v", err)
 				break
 			}
@@ -169,4 +137,29 @@ func (ts *TerminalSession) handle() {
 	ts.cmd.Process.Kill()
 	<-done
 	ts.cmd.Wait()
+}
+
+func (ts *TerminalSession) handleInput(message []byte) error {
+	if len(message) > 0 && message[0] == '{' {
+		var resize struct {
+			Type string `json:"type"`
+			Cols int    `json:"cols"`
+			Rows int    `json:"rows"`
+		}
+		err := json.Unmarshal(message, &resize)
+		if resize.Type == "resize" {
+			if err == nil && resize.Cols >= 1 && resize.Cols <= maxTerminalDimension &&
+				resize.Rows >= 1 && resize.Rows <= maxTerminalDimension {
+				if err := pty.Setsize(ts.pty, &pty.Winsize{
+					Rows: uint16(resize.Rows),
+					Cols: uint16(resize.Cols),
+				}); err != nil {
+					log.Printf("Error resizing PTY: %v", err)
+				}
+			}
+			return nil
+		}
+	}
+	_, err := ts.pty.Write(message)
+	return err
 }
