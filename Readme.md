@@ -49,6 +49,15 @@ curl --cacert "$CERT_FILE" -H "X-Auth-Token: $AUTH_TOKEN" \
   https://localhost:8080/api/v1/status
 ```
 
+### 为其他 HTTPS 页面启用终端票据
+
+默认仅接受带认证请求头的同源浏览器票据请求，自带终端页面沿用此方式。需要由另一个 HTTPS 页面连接时，在 WebShell 进程环境中设置 `TERMINAL_ALLOWED_ORIGINS`，例如 `https://console.example.com,https://console.example.net:8443`。每项必须是精确的 HTTPS Origin，使用主机名及所需端口。省略端口等同于 `443`。启动时会校验列表，含空项、通配符、用户信息、路径（包括末尾斜杠）、查询或片段的配置会使启动失败。国际化域名使用浏览器发送的 ASCII 形式。
+
+1. 调用方服务使用登记的完整目标地址和路径前缀，向 `POST /<路径前缀>/terminal-ticket` 发送 `Authorization: Bearer …` 和 JSON `{"origin":"https://console.example.com"}`。此请求不发送 `Origin` 头。响应为 `{"ticket":"…"}`。长期 Token 保存在调用方服务。
+2. 调用方服务把票据交给指定页面。页面连接同一个目标的 `wss://<目标主机>/<路径前缀>/ws`，WebSocket 子协议依次传入 `["webshell", ticket]`。WebShell 仅选中 `webshell`。票据自签发起有效 30 秒，只能使用一次，且浏览器 Origin 和 WebShell 收到的目标 Host 均须匹配。使用反向代理时，请为签发和连接保留登记目标的同一 Host，含非默认端口。
+
+路径前缀为 `/` 时，使用 `/terminal-ticket` 和 `/ws`。原生 WebSocket 客户端仍可省略 `Origin` 并使用长期 Token 的认证请求头。经过认证的 `GET /<路径前缀>/api/v1/status` 返回 `"terminal_protocol":"origin-ticket-v1"`，表示服务支持此握手。是否允许某个跨源页面取决于该实例的配置。
+
 ## Using Makefile
 
 The project includes a comprehensive Makefile for easy development and deployment. Run `make help` to see all available commands.

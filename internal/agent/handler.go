@@ -36,12 +36,13 @@ func Status(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]string{
-		"status":    "healthy",
-		"service":   "chumen-webshell",
-		"hostname":  hostname(),
-		"os":        runtime.GOOS,
-		"arch":      runtime.GOARCH,
-		"timestamp": time.Now().UTC().Format(time.RFC3339),
+		"status":            "healthy",
+		"service":           "chumen-webshell",
+		"hostname":          hostname(),
+		"os":                runtime.GOOS,
+		"arch":              runtime.GOARCH,
+		"timestamp":         time.Now().UTC().Format(time.RFC3339),
+		"terminal_protocol": "origin-ticket-v1",
 	})
 }
 

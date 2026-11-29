@@ -117,7 +117,7 @@ func readEnvironment(path string) map[string]string {
 
 func writeEnvironment(path string, values map[string]string) error {
 	// Keep the security-sensitive token out of HTTP responses, but preserve it on disk.
-	keys := []string{"AUTH_TOKEN", "PORT", "SECURE_PATH", "CERT_FILE", "KEY_FILE", "PUBLIC_DOMAIN", "PUBLIC_PORT"}
+	keys := []string{"AUTH_TOKEN", "PORT", "SECURE_PATH", "CERT_FILE", "KEY_FILE", "PUBLIC_DOMAIN", "PUBLIC_PORT", "TERMINAL_ALLOWED_ORIGINS"}
 	var lines []string
 	for _, key := range keys {
 		if value, ok := values[key]; ok && value != "" {

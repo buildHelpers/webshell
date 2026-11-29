@@ -13,12 +13,6 @@ import (
 	"github.com/gorilla/websocket"
 )
 
-// WebSocket upgrader
-var upgrader = websocket.Upgrader{
-	CheckOrigin:  func(r *http.Request) bool { return r.Header.Get("Origin") == "" || sameOrigin(r) },
-	Subprotocols: []string{"webshell"},
-}
-
 // TerminalSession represents a WebSocket terminal session
 type TerminalSession struct {
 	conn *websocket.Conn
@@ -38,7 +32,11 @@ func (tickets *Tickets) WebSocket(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Upgrade HTTP connection to WebSocket
+	// The request's Origin has already been checked against the consumed ticket.
+	upgrader := websocket.Upgrader{
+		CheckOrigin:  func(*http.Request) bool { return true },
+		Subprotocols: []string{"webshell"},
+	}
 	conn, err := upgrader.Upgrade(w, r, nil)
 	if err != nil {
 		log.Printf("Failed to upgrade connection: %v", err)

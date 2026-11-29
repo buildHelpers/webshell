@@ -52,7 +52,9 @@ func main() {
 	pathPrefix = normalizePath(pathPrefix)
 
 	mux := http.NewServeMux()
-	setupRoutes(mux, pathPrefix)
+	if err := setupRoutes(mux, pathPrefix, config.GetEnv("TERMINAL_ALLOWED_ORIGINS", "")); err != nil {
+		log.Fatal(err)
+	}
 
 	// Get certificate and key file paths
 	certPath := *certFile
@@ -103,7 +105,11 @@ func normalizePath(path string) string {
 	return path
 }
 
-func setupRoutes(mux *http.ServeMux, pathPrefix string) {
+func setupRoutes(mux *http.ServeMux, pathPrefix, allowedTerminalOrigins string) error {
+	tickets, err := terminal.NewTickets(allowedTerminalOrigins)
+	if err != nil {
+		return err
+	}
 	// Public routes
 	mux.HandleFunc(pathPrefix+"{$}", handler.Home)
 	mux.HandleFunc(pathPrefix+"health", handler.Health)
@@ -118,7 +124,6 @@ func setupRoutes(mux *http.ServeMux, pathPrefix string) {
 	mux.HandleFunc(pathPrefix+"api/v1/domain/setup", auth.AuthMiddleware(agent.SetupDomain))
 	mux.HandleFunc(pathPrefix+"api/v1/xray/install", auth.AuthMiddleware(agent.InstallXray))
 	mux.HandleFunc(pathPrefix+"execute", auth.AuthMiddleware(handler.ExecuteCommand))
-	tickets := terminal.NewTickets()
 	mux.HandleFunc(pathPrefix+"terminal-ticket", auth.AuthMiddleware(tickets.Issue))
 	mux.HandleFunc(pathPrefix+"ws", tickets.WebSocket)
 	mux.HandleFunc(pathPrefix+"upload", auth.AuthMiddleware(func(w http.ResponseWriter, r *http.Request) {
@@ -132,4 +137,5 @@ func setupRoutes(mux *http.ServeMux, pathPrefix string) {
 		}
 	}))
 	mux.HandleFunc(pathPrefix+"download", auth.AuthMiddleware(handler.DownloadFile))
+	return nil
 }
