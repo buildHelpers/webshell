@@ -51,10 +51,12 @@ esac
 PLATFORM="${OS}_${ARCH}"
 echo "Detected: ${OS} ${ARCH}"
 
-VERSION="v${VERSION#v}"
-if [[ ! "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-    echo "Specify an exact WebShell release, for example v1.2.5." >&2
-    exit 1
+if [ "$VERSION" != "webshell-v1.2.6-rc.1" ]; then
+    VERSION="v${VERSION#v}"
+    if [[ ! "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+        echo "Specify an exact WebShell release, for example v1.2.5." >&2
+        exit 1
+    fi
 fi
 SERVICE_PORT="${PORT:-8080}"
 SERVICE_PATH="${SECURE_PATH:-/}"

@@ -12,6 +12,8 @@ A secure HTTP server that can execute CLI commands via REST API endpoints using 
 
 Linux 上可使用 `bash install.sh v1.2.5 --service` 安装 systemd 服务。执行前设置 `AUTH_TOKEN`，安装器会报告证书的 SHA-256 指纹。
 
+候选版由维护者使用 `webshell-v1.2.6-rc.1` 标签手动暂存，此标签不匹配稳定版自动发布使用的 `v*`。候选二进制的构建版本为 `v1.2.6-rc.1`。不可变候选版发布后，可显式运行 `bash install.sh webshell-v1.2.6-rc.1` 试用。安装器按该标签核对不可变发布与制品 SHA-256，默认仍安装 `v1.2.5`。
+
 ### Supported Platforms
 
 - **Linux AMD64**: `webshell_linux_amd64`

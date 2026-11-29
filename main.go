@@ -14,6 +14,8 @@ import (
 	"github.com/adaptive-scale/webshell/internal/terminal"
 )
 
+var Version = "dev"
+
 func main() {
 	// Parse command line flags
 	var (
@@ -68,6 +70,7 @@ func main() {
 	if certPath == "" || keyPath == "" {
 		log.Fatal("CERT_FILE and KEY_FILE are required")
 	}
+	log.Printf("WebShell version: %s", Version)
 	log.Printf("Path prefix: %s", pathPrefix)
 	log.Printf("  - Home: %s", pathPrefix)
 	log.Printf("  - Health: %shealth", pathPrefix)
